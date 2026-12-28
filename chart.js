@@ -302,7 +302,7 @@ var news = {
         ],
         scoreArray: [
             "2",
-            "11",
+            "1",
             "0",
             "0",
             "1",
@@ -679,7 +679,7 @@ function populateNewsChart() {
         for (var i = 0; i < obsArray.length; i++) {
 
             var obs = new Object();
-            var obs = obsArray[i];
+            var obs = prepareObs(obsArray[i]);
 
             col++;
             newstotal = 0;
@@ -717,7 +717,7 @@ function populateNewsChart() {
                 row = 4;
                 if ($.isNumeric(val)) {
                     for (var x = 0; x < news.resp.maxArray.length; x++) {
-                        if ((val * 1 >= news.resp.minArray[x] * 1) && (val * 1 <= news.resp.maxArray[x] * 1)) {
+                        if (inBand(val, news.resp, x, 0)) {
                             row = row + x;
                             score = news.resp.scoreArray[x];
                             newstotal += score * 1;
@@ -728,7 +728,7 @@ function populateNewsChart() {
                         }
                     }
                 }
-                if (val != '') {
+                if (hasValue(obs.respscore)) {
                     plotChart(row, col, val, plotclass, title);
                 }
 
@@ -742,8 +742,10 @@ function populateNewsChart() {
                 flow = obs.oxflow;
 
 
-                if ((flow != '') && (flow != undefined)) {
-                    title = "Oxygen sats " + val + "% on oxygen " + flow + "L/min";
+                if (isOnOxygen(obs)) {
+                    title = "Oxygen sats " + val + "% on oxygen";
+                    if (hasValue(flow)) { title += " " + flow + "L/min" };
+                    if (hasValue(percent)) { title += " " + percent + "%" };
                 } else {
                     title = "Oxygen sats " + val + "% on air";
                 }
@@ -771,7 +773,7 @@ function populateNewsChart() {
                         row = 12;
                         if ($.isNumeric(val)) {
                             for (var x = 0; x < news.sat1.maxArray.length; x++) {
-                                if ((val * 1 >= news.sat1.minArray[x] * 1) && (val * 1 <= news.sat1.maxArray[x] * 1)) {
+                                if (inBand(val, news.sat1, x, 0)) {
                                     row = row + x;
                                     score = news.sat1.scoreArray[x];
                                     newstotal += score * 1;
@@ -781,10 +783,10 @@ function populateNewsChart() {
                                 }
                             }
                         }
-                        plotChart(row, col, val, plotclass, title);
+                        if (hasValue(obs.oxsatscore)) { plotChart(row, col, val, plotclass, title) };
                         showScale1 = true; //as contains data
                     } else if (scale == '2') {
-                        if ((obs.oxcode != '') || (obs.oxflow != '') || (obs.oxpercent != '')) {
+                        if (isOnOxygen(obs)) {
                             start = 0;
                             end = 17;
                             row = 17;
@@ -795,7 +797,7 @@ function populateNewsChart() {
                         }
                         if ($.isNumeric(val)) {
                             for (var x = start; x < end; x++) {
-                                if ((val * 1 >= news.sat2.minArray[x] * 1) && (val * 1 <= news.sat2.maxArray[x] * 1)) {
+                                if (inBand(val, news.sat2, x, 0)) {
                                     row = row + x;
                                     score = news.sat2.scoreArray[x];
                                     newstotal += score * 1;
@@ -806,14 +808,13 @@ function populateNewsChart() {
                                 }
                             }
                         }
-                        plotChart(row, col, val, plotclass, title);
+                        if (hasValue(obs.oxsatscore)) { plotChart(row, col, val, plotclass, title) };
                         showScale2 = true; //as contains data
                     }
                 }
 
 
                 //air or oxygen
-                val = obs.oxflow;
                 code = obs.oxcode;
                 codename = obs.oxcodename;
                 percent = obs.oxpercent;
@@ -826,12 +827,12 @@ function populateNewsChart() {
                 }
 
                 row = 26;
-                if (val == '') {
+                if (!isOnOxygen(obs)) {
                     val = 'A'
                     score = 0;
                     newstotalstr = newstotalstr + ", onair [" + score + "]";
-                } else if (val != undefined) {
-                    val = val + "L";
+                } else {
+                    val = 'O2'; //scores 2 however the oxygen was recorded (flow, percent or device)
                     score = 2;
                     obs.oxscore = score;
                     newstotal += score * 1;
@@ -843,7 +844,7 @@ function populateNewsChart() {
                 if ((val == 'A')) {
                     plotChart(row, col, val, 'plotclass2', title);
                 }
-                if (flow != '') {
+                if (hasValue(flow)) {
                     plotChart(row + 1, col, flow, 'plotclass2', title);
                 }
                 if (code != '') {
@@ -856,7 +857,7 @@ function populateNewsChart() {
                 row = 30;
                 if ($.isNumeric(val)) {
                     for (var x = 0; x < news.bp.maxArray.length; x++) {
-                        if ((val * 1 >= news.bp.minArray[x] * 1) && (val * 1 <= news.bp.maxArray[x] * 1)) {
+                        if (inBand(val, news.bp, x, 0)) {
                             row = row + x;
                             score = news.bp.scoreArray[x];
                             newstotal += score * 1;
@@ -866,7 +867,7 @@ function populateNewsChart() {
                         }
                     }
                 }
-                if (val != '') {
+                if (hasValue(obs.bpscore)) {
                     plotChart(row, col, val, plotclass, 'BP systolic ' + val + ' mmHg');
                 }
 
@@ -879,7 +880,7 @@ function populateNewsChart() {
                 if ($.isNumeric(dia)) {
                     for (var x = 0; x < news.bp.maxArray.length; x++) {
                         if ($.isNumeric(sys)) {
-                            if ((sys * 1 >= news.bp.minArray[x] * 1) && (sys * 1 <= news.bp.maxArray[x] * 1)) {
+                            if (inBand(sys, news.bp, x, 0)) {
                                 plotChart(startrow + x, col, null, 'systolic');
                             }
                             if ((sys * 1 >= news.bp.minArray[x] * 1) && (dia * 1 <= news.bp.minArray[x] * 1)) {
@@ -887,7 +888,7 @@ function populateNewsChart() {
                             }
                         }
 
-                        if ((dia * 1 >= news.bp.minArray[x] * 1) && (dia * 1 <= news.bp.maxArray[x] * 1)) {
+                        if (inBand(dia, news.bp, x, 0)) {
                             row = row + x;
                         }
                     }
@@ -904,7 +905,7 @@ function populateNewsChart() {
 
                 if ($.isNumeric(val)) {
                     for (var x = 0; x < news.pulse.maxArray.length; x++) {
-                        if ((val * 1 >= news.pulse.minArray[x] * 1) && (val * 1 <= news.pulse.maxArray[x] * 1)) {
+                        if (inBand(val, news.pulse, x, 0)) {
                             row = row + x;
                             score = news.pulse.scoreArray[x];
                             newstotal += score * 1;
@@ -918,7 +919,7 @@ function populateNewsChart() {
                         }
                     }
                 }
-                if (val != '') {
+                if (hasValue(obs.pulsescore)) {
                     plotChart(row, col, val, plotclass, title);
                 }
 
@@ -926,7 +927,7 @@ function populateNewsChart() {
                 //Conciousness
                 val = obs.acvpu;
                 title = val;
-                val = val.substring(0, 1);
+                val = acvpuLetter(val); //blank if the answer is not recognised
                 row = 58;
                 if (val != '') {
                     if (val == 'A') {
@@ -959,7 +960,7 @@ function populateNewsChart() {
                 row = 64;
                 if ($.isNumeric(val)) {
                     for (var x = 0; x < news.temp.maxArray.length; x++) {
-                        if ((val * 1 >= news.temp.minArray[x] * 1) && (val * 1 <= news.temp.maxArray[x] * 1)) {
+                        if (inBand(val, news.temp, x, 1)) {
                             row = row + x;
                             score = news.temp.scoreArray[x];
                             newstotal += score * 1;
@@ -970,7 +971,7 @@ function populateNewsChart() {
                         }
                     }
                 }
-                if (val != '') {
+                if (hasValue(obs.tempscore)) {
                     plotChart(row, col, val, plotclass, title);
                 }
 
@@ -996,7 +997,7 @@ function populateNewsChart() {
                         title = newsGuidance.high.range + ": " + newsGuidance.high.threshold;
                         title += "<br/>Repeat: " + newsGuidance.high.repeat;
                         title += formatGuidance(newsGuidance.high.response);
-                    } else if ((val > 2) && (val < 5)) {
+                    } else if ((val > 0) && (val < 5)) {
                         title = newsGuidance.low.range + ": " + newsGuidance.low.threshold;
                         title += "<br/>Repeat: " + newsGuidance.low.repeat;
                         title += formatGuidance(newsGuidance.low.response);
@@ -1006,15 +1007,23 @@ function populateNewsChart() {
                         title += formatGuidance(newsGuidance.none.response);
                     }
                 }
-                if (val != '') {
+                //mark incomplete sets, as the true score could be higher. Show nothing if there were no observations at all
+                var unscored = unscoredParameters(obs);
+                if ((val > 0) || (unscored.length < 6)) {
                     //validate form calculation safety check. Flag any difference between the submitted data score and chart calculation - e.g. if patient moved from Ox sat scale 1 to scale 2.
-                    if (obs.newstotal != newstotal) {
+                    var checktotal = (unscored.length == 0) || hasValue(obs.newstotal); //an incomplete set may have no form total to check
+                    if (unscored.length > 0) {
+                        val = "≥" + val;
+                        if (newstotal == 0) { title = "" }; //no advice, as routine monitoring cannot be assumed
+                        title = "<b>Incomplete: the true score may be higher</b><ul><li>" + unscored.join("</li><li>") + "</li></ul>" + title;
+                    }
+                    if (checktotal && (obs.newstotal != newstotal)) {
                         val = val + "*";
                         title = title + "*Please note: The calculated NEWS2 total shown on the chart [" + newstotal + "] differs form original NEWS2 score calculated on the form [" + obs.newstotal + "].<br/><br/>";
                     } else {
                         //show NEWS2 title categorisation only
                     }
-                    title = "<b>NEWS total: " + newstotal + "</b><br/><br/>" + title + '<div class="newsscores">Chart scores: ' + newstotalstr + '</div>'; //for testing evaluation only
+                    title = "<b>NEWS total: " + (unscored.length > 0 ? "≥" : "") + newstotal + "</b><br/><br/>" + title + '<div class="newsscores">Chart scores: ' + newstotalstr + '</div>'; //for testing evaluation only
                     plotChart(row, col, val, plotclassnews, title);
                 }
 
@@ -1024,7 +1033,7 @@ function populateNewsChart() {
                 if ((repeat != undefined) && (repeat != "")) {
                     title = "Repeat NEWS set to " + repeat;
                     val = repeat;
-                    val = $.trim(val.substring(0, 2)); //extract number
+                    val = $.trim(val.replace(/ hours?/, "")); //extract number (may be a part hour e.g. 1.5)
                     plotChart(row + 2, col, val, plotclass, title);
                 }
 
@@ -1092,6 +1101,56 @@ function populateNewsChart() {
     });
 }
 
+
+//helper function to check that a value was recorded
+function hasValue(val) {
+    return (val != undefined) && (val !== '');
+}
+
+//helper function to check if the patient was on supplemental oxygen, from any of flow, percent or device code. Device code A = breathing air
+function isOnOxygen(obs) {
+    return hasValue(obs.oxflow) || hasValue(obs.oxpercent) || (hasValue(obs.oxcode) && (obs.oxcode != 'A'));
+}
+
+//helper function to treat fields missing from the json as blank, and clear any scores so that only the chart's own are used
+function prepareObs(data) {
+    var obs = $.extend({}, data);
+    $.each(["date", "time", "resp", "oxsat", "bps", "bpd", "pulse", "acvpu", "temp"], function (i, key) {
+        obs[key] = (obs[key] == undefined) ? '' : $.trim(String(obs[key]));
+    });
+    $.each(["respscore", "oxsatscore", "oxscore", "bpscore", "pulsescore", "acvpuscore", "tempscore"], function (i, key) {
+        delete obs[key];
+    });
+    return obs;
+}
+
+//helper function to check if a value is in a chart band. Rounds to the precision of the chart first, so that values such as 38.05 do not fall between bands
+function inBand(val, param, x, decimals) {
+    var factor = Math.pow(10, decimals);
+    var num = Math.round((val * factor) + 0.000001) / factor;
+    return (num >= param.minArray[x] * 1) && (num <= param.maxArray[x] * 1);
+}
+
+//helper function to convert a conciousness answer to its ACVPU letter. Returns blank if not recognised, so it is never scored by guesswork
+function acvpuLetter(val) {
+    if (/^(a|alert)$/i.test(val)) { return 'A' };
+    if (/^(c|(new(ly)?([ -]onset)? )?confus(ed|ion))$/i.test(val)) { return 'C' };
+    if (/^(v|voice|verbal)$/i.test(val)) { return 'V' };
+    if (/^(p|pain)$/i.test(val)) { return 'P' };
+    if (/^(u|unresponsive)$/i.test(val)) { return 'U' };
+    return '';
+}
+
+//helper function to list the NEWS2 parameters without a score. Oxygen is not included as blank means breathing air
+function unscoredParameters(obs) {
+    var list = [];
+    $.each([["Respirations", "resp", "respscore"], ["Oxygen saturation", "oxsat", "oxsatscore"], ["Systolic blood pressure", "bps", "bpscore"], ["Pulse", "pulse", "pulsescore"], ["Conciousness", "acvpu", "acvpuscore"], ["Temperature", "temp", "tempscore"]], function (i, p) {
+        if (!hasValue(obs[p[2]])) {
+            list.push(p[0] + (hasValue(obs[p[1]]) ? ' "' + $('<div>').text(obs[p[1]]).html() + '" not recognised' : ' not recorded'));
+        }
+    });
+    return list;
+}
 
 //helper function to plot an individual table cell in the table
 function plotChart(row, col, val, pclass, title) {
