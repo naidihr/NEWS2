@@ -8,6 +8,8 @@ This repository contains a sample NEWS2 chart render that can be used to populat
 
 [Demonstration NEWS2 Chart](https://naidihr.github.io/NEWS2/chart.html)
 
+[Demonstration NEWS2 Form](https://eforms-engine.vercel.app/): enter made-up observations and see them scored and added to the chart. For demonstration only, not for clinical use. The form is a separate project and is not covered by the licence in this repository.
+
 ## How NEWS works
 The NEWS is based on a simple aggregate scoring system in which a score is allocated to physiological measurements, already recorded in routine practice, when patients present to, or are being monitored in hospital. Six simple physiological parameters form the basis of the scoring system:
 
