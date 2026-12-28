@@ -2,13 +2,19 @@
 
 NEWS2 is the latest version of the National Early Warning Score (NEWS), first produced in 2012 and updated in December 2017, which advocates a system to standardise the assessment and response to acute illness.
 
-## Sample Chart
+## Demonstrations
 
-This repository contains a sample NEWS2 chart render that can be used to populate NEWS2 observation data via json. The chart validates the NEWS score total, and recalculates the score if the patient is switched to use the hypercapnic oxygen saturation scale.
+**[NEWS2 chart](https://naidihr.github.io/NEWS2/chart.html)**: the free, open source chart in this repository. It plots observations from a JSON file on the standard NEWS2 chart, checks the NEWS2 total, and recalculates it if the patient is switched to SpO2 scale 2 (hypercapnic respiratory failure).
 
-[Demonstration NEWS2 Chart](https://naidihr.github.io/NEWS2/chart.html)
+**[NEWS2 form and chart](https://eforms-engine.vercel.app/)**: a fuller demonstration of recording observations, automatic scoring, advice, and corrections that keep the original reading and the reason for the change. The form is defined using the HL7 FHIR standard, to support use with electronic patient records. [How it works](https://eforms-engine.vercel.app/help.html)
 
-[Demonstration NEWS2 Form](https://eforms-engine.vercel.app/): enter made-up observations and see them scored and added to the chart. For demonstration only, not for clinical use. The form is a separate project and is not covered by the licence in this repository.
+Please do not enter real patient details in either demonstration.
+
+## Licence and clinical use
+
+The chart code in this repository is available under the [MIT licence](LICENSE). The form software is a separate project, all rights reserved, and needs a written agreement to use. NEWS2 is © Royal College of Physicians 2017.
+
+Both are demonstrations. Anyone using them in patient care is responsible for clinical safety and for meeting medical device requirements.
 
 ## How NEWS works
 The NEWS is based on a simple aggregate scoring system in which a score is allocated to physiological measurements, already recorded in routine practice, when patients present to, or are being monitored in hospital. Six simple physiological parameters form the basis of the scoring system:
