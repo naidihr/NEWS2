@@ -1,0 +1,4 @@
+.demo { width: 960px; }
+.demo-fhir { margin-top: 24px; font: 14px arial; }
+.demo-fhir button { padding: 8px 12px; font: bold 13px arial; cursor: pointer; }
+.demo-fhir pre { max-height: 400px; overflow: auto; padding: 8px; border: 1px solid #333; font-size: 12px; }

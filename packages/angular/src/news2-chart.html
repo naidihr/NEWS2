@@ -1,0 +1,70 @@
+<ng-template #rich let-text>@for (part of parts(text); track $index) {@if (part.sub) {<sub>{{ part.text }}</sub>} @else {{{ part.text }}}}</ng-template>
+<section class="news2" #root aria-label="NEWS2 chart">
+  <button type="button" class="news2-scale" data-tip="scale" (click)="changeScale()" [attr.aria-describedby]="state().tooltip === 'scale' ? tooltipId : null"><ng-container [ngTemplateOutlet]="rich" [ngTemplateOutletContext]="{ $implicit: scaleButtonText }" /></button>
+  <h2 class="news2-title">{{ chartTitle }}</h2>
+  <span class="news2-spoken" role="status">{{ scaleDescription() }}</span>
+  @if (banner().length) {
+    <table class="news2-banner" role="presentation"><tbody><tr>@for (item of banner(); track item) {<td>{{ item }}</td>}</tr></tbody></table>
+  }
+  <div class="news2-chart" data-chart>
+    @let model = chart();
+    @let shown = state();
+    @if (model.empty) {
+      No data
+    } @else {
+      <table class="news2-table" [class.news2-drawn]="shown.lines.length" [class.news2-highlighting]="shown.highlighted" role="grid" aria-readonly="true" aria-label="Observations. Use the arrow keys to move between readings">
+        @for (section of model.sections; track section.id) {
+          <tbody [attr.data-section]="section.id" [attr.data-line]="hasLine(model, section.id) ? '' : null">
+            @for (row of section.rows; track row.row) {
+              <tr [class]="row.className">
+                @if (row.title; as title) {
+                  <th class="news2-heading" [class.news2-key]="title.key" [attr.scope]="title.rowSpan > 1 ? 'rowgroup' : 'row'" [attr.rowspan]="title.rowSpan" [attr.colspan]="title.colSpan">
+                    @if (title.letter) {<div class="news2-letter">{{ title.letter }}</div>}
+                    <ng-container [ngTemplateOutlet]="rich" [ngTemplateOutletContext]="{ $implicit: title.text }" />
+                    @if (title.key) {<div>@for (n of [0, 1, 2, 3]; track n) {<span [class]="'news2-key' + n">{{ n }}</span>}</div>}
+                    @if (title.units) {<div class="news2-units">{{ title.units }}</div>}
+                    @if (title.info) {<div class="news2-info">@for (line of title.info; track line) {@if (!$first) {<br />}{{ line }}}</div>}
+                    @if (title.warning) {<div class="news2-warning">{{ title.warning }}</div>}
+                  </th>
+                }
+                @if (row.label; as label) {
+                  <th scope="row" class="news2-range-label" [attr.colspan]="row.labelColSpan"><ng-container [ngTemplateOutlet]="rich" [ngTemplateOutletContext]="{ $implicit: label }" />@if (row.spokenScore) {<span class="news2-spoken">{{ row.spokenScore }}</span>}</th>
+                }
+                @for (cell of row.cells; track cell.key) {
+                  <td [class]="cell.className" class="news2-cell" [class.news2-highlight]="shown.highlighted === cell.column"
+                    [attr.data-cell]="cell.key" [attr.data-tip]="cell.tooltip ? cell.key : null" [attr.data-column]="row.row === 1 && cell.tooltip ? cell.column : null"
+                    [attr.tabindex]="cell.tooltip ? (cell.key === tabStop() ? 0 : -1) : null" [attr.aria-describedby]="cell.key === shown.tooltip ? tooltipId : null"
+                  >@if (cell.lines.length) {<span class="news2-value" aria-hidden="true">@for (line of cell.lines; track $index) {@if (!$first) {<br />}{{ line }}}</span>}@if (cell.spoken) {<span class="news2-spoken">{{ cell.spoken }}</span>}</td>
+                }
+              </tr>
+            }
+            <tr class="news2-gap" aria-hidden="true"><td [attr.colspan]="model.columns + 2"></td></tr>
+          </tbody>
+        }
+      </table>
+      <svg class="news2-lines" aria-hidden="true">
+        @for (line of shown.lines; track line.section) {
+          <g [attr.data-line-for]="line.section">
+            <path [attr.d]="line.path" [attr.stroke]="line.colour" />
+            @for (p of line.points; track $index) {<text [attr.x]="p.labelX" [attr.y]="p.y - 10" [attr.text-anchor]="p.labelAnchor">{{ p.label }}</text>}
+            @for (p of line.points; track $index) {@if (p.diastolicY !== null) {<line [attr.x1]="p.x" [attr.y1]="p.y" [attr.x2]="p.x" [attr.y2]="p.diastolicY" [attr.stroke]="line.colour" />}}
+            @for (p of line.points; track $index) {<circle [attr.cx]="p.x" [attr.cy]="p.y" r="5" [attr.fill]="line.colour" />}
+          </g>
+        }
+      </svg>
+      <div class="news2-copyright">{{ copyright }}</div>
+    }
+  </div>
+  @if (tooltip(); as tip) {
+    <div class="news2-tooltip" role="tooltip" [id]="tooltipId" data-tooltip #tooltipElement>
+      @if (tip.heading) {<div class="news2-tooltip-heading">{{ tip.heading }}</div>}
+      @for (block of tip.blocks; track $index) {
+        @if (block.kind === 'list') {
+          <ul>@for (item of block.items; track item) {<li>{{ item }}</li>}</ul>
+        } @else {
+          <div [class]="'news2-tooltip-' + block.kind">{{ block.text }}</div>
+        }
+      }
+    </div>
+  }
+</section>

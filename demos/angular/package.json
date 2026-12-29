@@ -1,0 +1,2 @@
+{ "name": "demo-angular", "private": true, "scripts": { "start": "ng serve", "build": "ng build" },
+  "dependencies": { "@naidihr/news2-core": "^0.1.0" } }

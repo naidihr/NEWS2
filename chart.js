@@ -867,7 +867,9 @@ function populateNewsChart() {
                         }
                     }
                 }
+                var sysrow = 0;
                 if (hasValue(obs.bpscore)) {
+                    sysrow = row;
                     plotChart(row, col, val, plotclass, 'BP systolic ' + val + ' mmHg');
                 }
 
@@ -892,7 +894,10 @@ function populateNewsChart() {
                             row = row + x;
                         }
                     }
-                    if (dia != '') {
+                    if (row == sysrow) {
+                        //same band as the systolic, so show both. Otherwise the diastolic would replace the systolic
+                        plotChart(row, col, sys + '/' + dia, null, 'BP ' + sys + '/' + dia + ' mmHg');
+                    } else if (dia != '') {
                         plotChart(row, col, dia, 'diastolic');
                     }
                 }
@@ -1109,7 +1114,7 @@ function hasValue(val) {
 
 //helper function to check if the patient was on supplemental oxygen, from any of flow, percent or device code. Device code A = breathing air
 function isOnOxygen(obs) {
-    return hasValue(obs.oxflow) || hasValue(obs.oxpercent) || (hasValue(obs.oxcode) && (obs.oxcode != 'A'));
+    return hasValue(obs.oxflow) || hasValue(obs.oxpercent) || (hasValue(obs.oxcode) && (String(obs.oxcode).toUpperCase() != 'A'));
 }
 
 //helper function to treat fields missing from the json as blank, and clear any scores so that only the chart's own are used
@@ -1338,7 +1343,8 @@ function drawD3(chart, data, svg) {
 
     // Display data value above circle
     g.selectAll("text").data(data).enter().append("text")
-        .attr("dx", function (d) { return d.X - 7 })
+        .attr("dx", function (d) { return d.text.length > 5 ? d.X : d.X - 7 })
+        .attr("text-anchor", function (d) { return d.text.length > 5 ? "middle" : "start" }) //centre longer labels, such as 115/112
         .attr("dy", function (d) { return d.Y - 10 })
         .text(function (d) { return d.text })
         .attr("class", "text-id");

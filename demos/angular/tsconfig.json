@@ -1,0 +1,19 @@
+{
+  "extends": "../../packages/angular/tsconfig.json",
+  "compilerOptions": {
+    "types": [
+      "fhir"
+    ],
+    "resolveJsonModule": true,
+    "declaration": false,
+    "paths": {
+      "@naidihr/news2-angular": [
+        "../../packages/angular/dist"
+      ]
+    }
+  },
+  "include": [
+    "src/**/*.ts",
+    "../shared/*.ts"
+  ]
+}

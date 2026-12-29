@@ -1,0 +1,85 @@
+/*
+National Early Warning Score 2 (NEWS2) chart © Royal College of Physicians 2017
+Chart Render Copyright (c) 2019 Dr Rhidian Bramley (Naidihr Ltd.). MIT licence
+*/
+
+.news2 { position: relative; min-width: 600px; max-width: 1024px; color: #000; font: 16px "Times New Roman", serif; line-height: normal; text-align: left; }
+.news2 sub { font-size: 50%; }
+.news2-title { margin: 13.4px 0; font: bold 20px arial; }
+.news2-scale { float: right; box-sizing: content-box; width: 140px; margin: 5px 1px 5px 5px; padding: 7px; border: 0; background: #B1BBDE; color: #000; font: bold 12px arial; text-align: center; cursor: pointer; }
+.news2-scale:hover { background: #9933ff; color: white; }
+.news2-scale:focus-visible { outline: 3px solid #000; outline-offset: 2px; }
+.news2-spoken { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.news2-copyright { font: normal 11px arial; }
+
+/* patient banner */
+.news2-banner { width: 100%; margin-bottom: 10px; border-collapse: collapse; }
+.news2-banner td { padding: 7px; background: #003087; color: white; font: bold 16px arial; }
+.news2-banner td:first-child { width: 40%; }
+
+/* chart table */
+.news2-chart { position: relative; }
+.news2-table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.news2-table th, .news2-table td { box-sizing: content-box; padding: 0; border: 1px solid #333; background: #fff; color: #000; }
+.news2-table tbody:first-of-type > tr:first-child > * { border-top: 2px solid #333; }
+.news2-table .news2-gap > td { height: 10px; border: 2px solid #fff; border-top-color: #333; border-bottom-color: #333; }
+.news2-table tbody:last-of-type > .news2-gap > td { border-bottom-color: #fff; }
+
+/* section titles */
+.news2-table .news2-heading { width: 90px; padding: 5px; background: #0066cc; color: white; font: bold 12px arial; text-align: left; vertical-align: top; }
+.news2-letter { color: #798FC8; font: bold 24px arial; }
+.news2-units { font: bold 8px arial; white-space: nowrap; }
+.news2-info { padding-top: 3px; color: #ddd; font: bold 8px arial; }
+.news2-table .news2-key { background: #fff; color: #000; }
+.news2-key span { display: inline-block; width: 13px; margin: 2px 2px 0 0; padding: 1px; border: 1px solid #000; text-align: center; }
+[data-section="scale2"] .news2-heading { background: #B1BBDE; color: #000; }
+[data-section="scale2"] .news2-info { color: #000; }
+.news2-warning { position: relative; box-sizing: border-box; margin: 8px -5px -5px; padding: 15px 5px 5px; background: white; color: red; font: bold 8px arial; }
+.news2-warning::before { position: absolute; top: 0; left: 0; box-sizing: border-box; width: 100%; height: 0; border: 10px solid transparent; border-width: 10px 50px; border-top-color: #B1BBDE; content: ''; }
+
+/* ranges and values */
+.news2-table .news2-range-label { width: 60px; padding-right: 2px; border-right: 2px solid #333; font: bold 10px arial; text-align: right; white-space: nowrap; vertical-align: middle; }
+.news2-table .news2-cell { position: relative; height: 15px; font: bold 10px arial; text-align: center; vertical-align: middle; }
+.news2-table .news2-time .news2-cell { font-weight: normal; }
+.news2-cell:focus { outline: 0; }
+.news2-cell:focus-visible { outline: 3px solid #000; outline-offset: -1px; box-shadow: inset 0 0 0 4px #fff; }
+.news2-table tr.news2-split > .news2-range-label, .news2-table tr.news2-split > .news2-cell { border-bottom: 1px solid #333; }
+.news2-highlighting .news2-cell { background: #eee; }
+
+/* NEWS2 colours */
+.news2-key .news2-key1, .news2-table .news2-score1 .news2-cell, .news2-table .news2-cell.news2-yellow { background: #FFF2AC; }
+.news2-key .news2-key2, .news2-table .news2-score2 .news2-cell, .news2-table .news2-cell.news2-orange { background: #FCC98A; }
+.news2-key .news2-key3, .news2-table .news2-score3 .news2-cell, .news2-table .news2-cell.news2-red { background: #F69781; }
+.news2-table .news2-cell.news2-highlight { border-right: 2px solid #000; border-left: 2px solid #000; }
+.news2-table .news2-cell.news2-highlight:not(.news2-plotted) { background: #fff; }
+
+/* the line shows these values, once drawn */
+.news2-drawn [data-line] .news2-plotted > .news2-value { visibility: hidden; font-size: 0; }
+
+/* a diastolic with no systolic that could be plotted */
+.news2-table .news2-cell.news2-boxed { border-right: 2px solid #0066cc; border-left: 2px solid #0066cc; }
+.news2-table .news2-cell.news2-boxed.news2-diastolic { border-bottom: 2px solid #0066cc; }
+
+/* total and bottom section */
+[data-section="total"] .news2-cell { font: bold 14px arial; }
+.news2-table [data-section="record"] .news2-cell, .news2-table [data-section="record"] .news2-range-label { padding: 2px; }
+[data-section="record"] .news2-range-label { background: #B1BBDE; }
+
+/* lines */
+.news2-lines { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.news2-lines path, .news2-lines line { fill: none; stroke-width: 3px; }
+.news2-lines line { stroke-dasharray: 3, 3; }
+.news2-lines text { fill: #000; font: normal 10px arial; }
+
+/* tooltips */
+.news2-tooltip { position: fixed; z-index: 9999; box-sizing: border-box; width: max-content; max-width: 320px; max-height: calc(100vh - 16px); overflow: auto; padding: 5px 10px; border: 2px solid #aaa; border-radius: 5px; background: #fff; box-shadow: 0 0 10px #0066cc; color: #222; font: normal 14px arial; text-align: center; }
+.news2-tooltip-heading { padding: 2px; font: bold 12px arial; }
+.news2-tooltip ul { margin: 12px 0; padding-left: 40px; font: normal 12px arial; text-align: left; }
+.news2-tooltip-strong { margin-bottom: 8px; font-weight: bold; }
+.news2-tooltip-warning { color: red; }
+.news2-tooltip-small { font: normal 8px arial; }
+
+@media print {
+  .news2-table *, .news2-key span { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .news2-tooltip, .news2-scale { display: none; }
+}

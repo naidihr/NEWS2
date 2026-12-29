@@ -1,0 +1,38 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": { "packageManager": "npm", "analytics": false },
+  "projects": {
+    "news2-angular": {
+      "projectType": "library",
+      "root": "packages/angular",
+      "sourceRoot": "packages/angular/src",
+      "prefix": "news2",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:library",
+          "options": { "tsConfig": "packages/angular/tsconfig.json", "outputPath": "packages/angular/dist" }
+        }
+      }
+    },
+    "demo-angular": {
+      "projectType": "application",
+      "root": "demos/angular",
+      "sourceRoot": "demos/angular/src",
+      "prefix": "demo",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "demos/angular/src/main.ts",
+            "index": "demos/angular/src/index.html",
+            "tsConfig": "demos/angular/tsconfig.json",
+            "outputPath": "demos/angular/dist",
+            "styles": ["packages/core/chart.css", "demos/shared/demo.css"]
+          }
+        },
+        "serve": { "builder": "@angular/build:dev-server", "options": { "buildTarget": "demo-angular:build" } }
+      }
+    }
+  }
+}
