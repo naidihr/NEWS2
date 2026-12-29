@@ -1,0 +1,24 @@
+{
+  "name": "@naidihr/news2-angular",
+  "version": "0.1.0",
+  "description": "NEWS2 observation chart for Angular",
+  "license": "MIT",
+  "author": "Dr Rhidian Bramley (Naidihr Ltd.)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/naidihr/NEWS2.git",
+    "directory": "packages/angular"
+  },
+  "sideEffects": false,
+  "dependencies": {
+    "@naidihr/news2-core": "^0.1.0",
+    "tslib": "^2.3.0"
+  },
+  "peerDependencies": {
+    "@angular/common": "^22.0.0",
+    "@angular/core": "^22.0.0"
+  },
+  "exports": {
+    ".": "./src/public-api.ts"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "@naidihr/news2-core",
+  "version": "0.1.0",
+  "description": "NEWS2 scoring, guidance and chart layout, with no framework",
+  "license": "MIT",
+  "author": "Dr Rhidian Bramley (Naidihr Ltd.)",
+  "repository": { "type": "git", "url": "git+https://github.com/naidihr/NEWS2.git", "directory": "packages/core" },
+  "type": "module",
+  "sideEffects": ["*.css"],
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./fhir": { "types": "./dist/fhir/index.d.ts", "default": "./dist/fhir/index.js" },
+    "./chart.css": "./chart.css"
+  },
+  "files": ["dist", "chart.css", "LICENSE"],
+  "scripts": { "build": "tsc -p tsconfig.json" }
+}
