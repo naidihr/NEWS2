@@ -36,9 +36,10 @@
                     [attr.tabindex]="cell.tooltip ? (cell.key === tabStop() ? 0 : -1) : null" [attr.aria-describedby]="cell.key === shown.tooltip ? tooltipId : null"
                   >@if (cell.lines.length) {<span class="news2-value" aria-hidden="true">@for (line of cell.lines; track $index) {@if (!$first) {<br />}{{ line }}}</span>}@if (cell.spoken) {<span class="news2-spoken">{{ cell.spoken }}</span>}</td>
                 }
+                @if (row.scoreBox; as box) {<td [class]="box.className" [attr.rowspan]="box.rowSpan" aria-hidden="true">{{ box.text }}</td>}
               </tr>
             }
-            <tr class="news2-gap" aria-hidden="true"><td [attr.colspan]="model.columns + 2"></td></tr>
+            <tr class="news2-gap" aria-hidden="true"><td [attr.colspan]="model.columns + 3"></td></tr>
           </tbody>
         }
       </table>

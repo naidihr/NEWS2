@@ -497,7 +497,7 @@ function drawNews2Chart() {
         newsChartCels = newsChartCels + '<td col="' + i + '" class="nval nval' + i + '"></td>';
     }
 
-    var spacerRow = '<tr class="nspacerow"><td colspan=' + (chartsize + 2) + '</td></tr>';
+    var spacerRow = '<tr class="nspacerow"><td colspan="' + (chartsize + 3) + '"></td></tr>';
 
     //Date and time of assessment
     newsChartRows = '<tr class="nrow nchart0 ndate"><td class="nrange">DATE</td>' + newsChartCels + '</tr>';
@@ -620,8 +620,33 @@ function drawNews2Chart() {
     $newsChart.find('tbody > tr:nth-child(64)').prepend('<td class="ntitle" rowspan="6"><div class="abcde">E</div>Temperature<div class="titleunits">&#8451;</div></td>');
     $newsChart.find('tbody > tr:nth-child(71)').prepend('<td class="ntitle" colspan="2">NEWS TOTAL</td>');
 
+    //add right score column, as on the RCP chart
+    addScoreColumn(1, [0, 0]);
+    addScoreColumn(4, news.resp.scoreArray);
+    addScoreColumn(12, news.sat1.scoreArray);
+    addScoreColumn(17, news.sat2.scoreArray);
+    addScoreColumn(26, [0, 2, 0]);
+    addScoreColumn(30, news.bp.scoreArray);
+    addScoreColumn(45, news.pulse.scoreArray);
+    addScoreColumn(58, news.acvpu.scoreArray);
+    addScoreColumn(64, news.temp.scoreArray);
+    addScoreColumn(71, ['total']);
+    addScoreColumn(73, [0, 0, 0]);
+
     populateNewsChart();
 
+}
+
+
+//add the scores for one section to the right of the chart. Rows next to each other with the same score share a box, and 0 is left blank
+function addScoreColumn(firstrow, scores) {
+    var start = 0;
+    for (var i = 1; i <= scores.length; i++) {
+        if (i == scores.length || scores[i] != scores[start]) {
+            $newsChart.find('tbody > tr:nth-child(' + (firstrow + start) + ')').append('<td class="nscorebox nscorebox' + scores[start] + '" rowspan="' + (i - start) + '">' + (scores[start] > 0 ? scores[start] : '') + '</td>');
+            start = i;
+        }
+    }
 }
 
 

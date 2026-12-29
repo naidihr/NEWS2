@@ -3,6 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { devices, expect, test } from '@playwright/test';
 import { compare } from './compare.mjs';
 import { frameworks, openDemo } from './pages.mjs';
+import { openLegacy } from '../reference/legacy.mjs';
 
 const reference = JSON.parse(readFileSync(new URL('../reference/reference.json', import.meta.url)));
 const scales = ['recorded', '1', '2'];
@@ -20,6 +21,8 @@ const lineBoxes = (page) => page.evaluate(() => [...document.querySelectorAll('.
   }));
   return [...marks, ...steps];
 }));
+// waits for the text, as Angular redraws just after a key press or click
+const total = (page, column) => page.locator(`[data-cell="71-${column}"] .news2-value`);
 const tooltip = (page) => page.locator('[role=tooltip]');
 
 for (const framework of Object.keys(frameworks)) {
@@ -52,6 +55,16 @@ for (const framework of Object.keys(frameworks)) {
         }
       });
     }
+
+    test('has the same score column as the original', async ({ page }) => {
+      const read = (selector) => page.locator(selector).evaluateAll((all) => all.map((e) => [e.textContent, e.rowSpan, getComputedStyle(e).backgroundColor]));
+      await openDemo(page, framework);
+      const mine = await read('.news2-scorebox');
+      await page.unrouteAll();
+      await openLegacy(page);
+      expect(mine).toHaveLength(40);
+      expect(mine).toEqual(await read('.nscorebox'));
+    });
 
     test('every dot is in the middle of its own band', async ({ page }) => {
       await openDemo(page, framework);
@@ -94,7 +107,7 @@ for (const framework of Object.keys(frameworks)) {
       await page.keyboard.press('Tab');
       await expect(tooltip(page)).toContainText('ONLY use Scale 2 under the direction of a qualified clinician');
       await page.keyboard.press('Enter');
-      expect((await totals(page))[9]).toBe('5*');
+      await expect(total(page, 10)).toHaveText('5*');
       await page.keyboard.press('Space');
       await page.keyboard.press('Space');
       await page.keyboard.press('Tab');
@@ -148,7 +161,7 @@ for (const framework of Object.keys(frameworks)) {
     await expect(tooltip(page)).toHaveCount(0);
     await page.tap('.news2-scale');
     await expect(tooltip(page)).toContainText('ONLY use Scale 2');
-    expect((await totals(page))[9]).toBe('5*');
+    await expect(total(page, 10)).toHaveText('5*');
     await page.close();
   });
 }
