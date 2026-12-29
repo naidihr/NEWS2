@@ -56,6 +56,10 @@ Chart Render Copyright (c) 2019 Dr Rhidian Bramley (Naidihr Ltd.). MIT licence
 /* the line shows these values, once drawn */
 .news2-drawn [data-line] .news2-plotted > .news2-value { visibility: hidden; font-size: 0; }
 
+/* a diastolic with no systolic that could be plotted */
+.news2-table .news2-cell.news2-boxed { border-right: 2px solid #0066cc; border-left: 2px solid #0066cc; }
+.news2-table .news2-cell.news2-boxed.news2-diastolic { border-bottom: 2px solid #0066cc; }
+
 /* total and bottom section */
 [data-section="total"] .news2-cell { font: bold 14px arial; }
 .news2-table [data-section="record"] .news2-cell, .news2-table [data-section="record"] .news2-range-label { padding: 2px; }

@@ -5,6 +5,7 @@
  * (https://nhsconnect.github.io/FHIR-NEWS2/). It does not claim to conform to a UK profile.
  * Have the mapping reviewed before using it with a real system.
  */
+import type { Bundle, CodeableConcept, Coding, Observation, ObservationComponent, Quantity, Reference } from 'fhir/r4.js';
 import type { ChartObservation, ObservationSet } from '../input.js';
 import { fromChartObservation } from '../input.js';
 import { acvpuLetter, calculateNews2, differsFromRecorded, isNumeric, type NewsResult, type ParameterName } from '../score.js';
@@ -23,7 +24,7 @@ export interface FhirOptions {
 }
 
 export interface FhirExport {
-  bundle: fhir4.Bundle<fhir4.Observation>;
+  bundle: Bundle<Observation>;
   /** What is missing from the export, and why. Do not ignore these */
   warnings: string[];
 }
@@ -32,9 +33,9 @@ const LOINC = 'http://loinc.org';
 const SNOMED = 'http://snomed.info/sct';
 const UCUM = 'http://unitsofmeasure.org';
 
-const loinc = (code: string, display: string): fhir4.Coding => ({ system: LOINC, code, display });
+const loinc = (code: string, display: string): Coding => ({ system: LOINC, code, display });
 /** No display, as the official wording is not confirmed. The text describes the code instead */
-const snomed = (code: string, text: string): fhir4.CodeableConcept => ({ coding: [{ system: SNOMED, code }], text });
+const snomed = (code: string, text: string): CodeableConcept => ({ coding: [{ system: SNOMED, code }], text });
 
 export const newsCodes = {
   total: snomed('1104051000000101', 'NEWS2 total'),
@@ -51,14 +52,22 @@ export const newsCodes = {
 
 const acvpuText = { A: 'Alert', C: 'New confusion', V: 'Responds to voice', P: 'Responds to pain', U: 'Unresponsive' } as const;
 
-const vitalSigns: fhir4.CodeableConcept[] = [{
+const vitalSigns: CodeableConcept[] = [{
   coding: [{ system: 'http://terminology.hl7.org/CodeSystem/observation-category', code: 'vital-signs', display: 'Vital Signs' }],
 }];
-const survey: fhir4.CodeableConcept[] = [{
+const survey: CodeableConcept[] = [{
   coding: [{ system: 'http://terminology.hl7.org/CodeSystem/observation-category', code: 'survey', display: 'Survey' }],
 }];
 
-const quantity = (value: string, unit: string, code: string): fhir4.Quantity => ({ value: Number(value), unit, system: UCUM, code });
+const quantity = (value: string, unit: string, code: string): Quantity => ({ value: Number(value), unit, system: UCUM, code });
+/** crypto.randomUUID is not available on http pages, which hospital networks may use */
+function randomId(): string {
+  const bytes = globalThis.crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6]! & 0x0f) | 0x40;
+  bytes[8] = (bytes[8]! & 0x3f) | 0x80;
+  const hex = [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
+  return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join('-');
+}
 /** A year, month and day at least. FHIR needs a time zone if there is a time */
 const validDate = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2}))?$/;
 
@@ -70,8 +79,8 @@ export function toFhirBundle(data: ChartObservation, options: FhirOptions = {}):
   const obs = fromChartObservation(data);
   const result = calculateNews2(obs, 'recorded');
   const warnings: string[] = [];
-  const createId = options.createId ?? (() => globalThis.crypto.randomUUID());
-  const entries: { fullUrl: string; resource: fhir4.Observation }[] = [];
+  const createId = options.createId ?? randomId;
+  const entries: { fullUrl: string; resource: Observation }[] = [];
 
   const effective = options.effectiveDateTime;
   const dated = effective !== undefined && validDate.test(effective) && !Number.isNaN(Date.parse(effective));
@@ -82,7 +91,7 @@ export function toFhirBundle(data: ChartObservation, options: FhirOptions = {}):
   }
   if (!options.patientReference) warnings.push('No patientReference was supplied, so the observations are not linked to a patient.');
 
-  const add = (content: Omit<fhir4.Observation, 'resourceType' | 'status'>): fhir4.Reference => {
+  const add = (content: Omit<Observation, 'resourceType' | 'status'>): Reference => {
     const fullUrl = `urn:uuid:${createId()}`;
     entries.push({
       fullUrl,
@@ -116,13 +125,13 @@ export function toFhirBundle(data: ChartObservation, options: FhirOptions = {}):
   return { bundle: { resourceType: 'Bundle', type: 'collection', ...(entries.length > 0 && { entry: entries }) }, warnings };
 }
 
-type Add = (content: Omit<fhir4.Observation, 'resourceType' | 'status'>) => fhir4.Reference;
+type Add = (content: Omit<Observation, 'resourceType' | 'status'>) => Reference;
 
 /** Exports only what the chart could score, plus the diastolic */
-function addMeasurements(obs: ObservationSet, result: NewsResult, add: Add): fhir4.Reference[] {
+function addMeasurements(obs: ObservationSet, result: NewsResult, add: Add): Reference[] {
   const recorded = (name: ParameterName) => result.parameters[name] !== null;
-  const references: fhir4.Reference[] = [];
-  const vital = (codings: fhir4.Coding[], text: string, content: Partial<fhir4.Observation>) =>
+  const references: Reference[] = [];
+  const vital = (codings: Coding[], text: string, content: Partial<Observation>) =>
     references.push(add({ category: vitalSigns, code: { coding: codings, text }, ...content }));
 
   if (recorded('respirations')) {
@@ -139,7 +148,7 @@ function addMeasurements(obs: ObservationSet, result: NewsResult, add: Add): fhi
   const diastolic = isNumeric(obs.diastolic);
   if (recorded('systolic') || diastolic) {
     const absent = { coding: [{ system: 'http://terminology.hl7.org/CodeSystem/data-absent-reason', code: 'unknown', display: 'Unknown' }] };
-    const part = (coding: fhir4.Coding, value: string, present: boolean): fhir4.ObservationComponent => ({
+    const part = (coding: Coding, value: string, present: boolean): ObservationComponent => ({
       code: { coding: [coding] }, ...(present ? { valueQuantity: quantity(value, 'mmHg', 'mm[Hg]') } : { dataAbsentReason: absent }),
     });
     vital([loinc('85354-9', 'Blood pressure panel with all children optional')], 'Blood pressure', {
@@ -164,8 +173,8 @@ function addMeasurements(obs: ObservationSet, result: NewsResult, add: Add): fhi
   return references;
 }
 
-function addInspiredOxygen(obs: ObservationSet, result: NewsResult, add: Add): fhir4.Reference {
-  const component: fhir4.ObservationComponent[] = [];
+function addInspiredOxygen(obs: ObservationSet, result: NewsResult, add: Add): Reference {
+  const component: ObservationComponent[] = [];
   if (isNumeric(obs.oxygenFlow)) {
     component.push({ code: { coding: [loinc('3151-8', 'Inhaled oxygen flow rate')] }, valueQuantity: quantity(obs.oxygenFlow, 'L/min', 'L/min') });
   }
@@ -182,9 +191,9 @@ function addInspiredOxygen(obs: ObservationSet, result: NewsResult, add: Add): f
   });
 }
 
-function addTotal(obs: ObservationSet, result: NewsResult, sources: fhir4.Reference[], add: Add): void {
+function addTotal(obs: ObservationSet, result: NewsResult, sources: Reference[], add: Add): void {
   const p = result.parameters;
-  const part = (code: fhir4.CodeableConcept, value: number): fhir4.ObservationComponent => ({ code, valueInteger: value });
+  const part = (code: CodeableConcept, value: number): ObservationComponent => ({ code, valueInteger: value });
   add({
     category: survey,
     code: newsCodes.total,

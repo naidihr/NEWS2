@@ -229,32 +229,30 @@ function plotSet(plots: Plots, points: Partial<Record<SectionId, ChartPoint[]>>,
     plot(28, { lines: [obs.oxygenDeviceCode], tooltip: oxygenTooltip, spoken: `Device ${obs.oxygenDeviceCode} ${obs.oxygenDeviceName}`.trimEnd() });
   }
 
-  const diastolicBand = findBand(obs.diastolic, bloodPressureBands);
-  // a diastolic outside the chart limits shows in the top row
-  const diastolicRow = isNumeric(obs.diastolic) ? firstRow.bp + Math.max(0, diastolicBand) : null;
-  const reaches = (b: number) => diastolicRow !== null && Number(obs.diastolic) <= bloodPressureBands[b]!.min;
   const both = `BP ${obs.systolic}/${obs.diastolic} mmHg`;
-  if (p.systolic) {
-    const { band, score } = p.systolic;
-    const row = firstRow.bp + band;
-    const sameBand = diastolicRow === row;
-    // both values in one cell, so that the diastolic is never shown as the systolic
+  // a diastolic outside the chart limits shows in the top row
+  const diastolicRow = isNumeric(obs.diastolic) ? firstRow.bp + Math.max(0, findBand(obs.diastolic, bloodPressureBands)) : null;
+  const systolicRow = p.systolic ? firstRow.bp + p.systolic.band : null;
+  const sameBand = systolicRow !== null && systolicRow === diastolicRow;
+  const boxed = systolicRow === null ? ['news2-boxed'] : []; // no line to show the range, so it has a border
+  if (p.systolic && systolicRow !== null) {
+    // both values in one cell if they share a band, so that the diastolic is never shown as the systolic
     const label = sameBand ? `${obs.systolic}/${obs.diastolic}` : obs.systolic;
-    plot(row, {
-      lines: [label], classes: ['news2-plotted'],
-      tooltip: [sameBand || reaches(band) ? both : `BP systolic ${obs.systolic} mmHg`],
-      spoken: `BP systolic ${obs.systolic} mmHg, score ${score}${sameBand ? `, diastolic ${obs.diastolic}` : ''}`,
+    plot(systolicRow, {
+      lines: [label], classes: ['news2-plotted'], tooltip: [sameBand ? both : `BP systolic ${obs.systolic} mmHg`],
+      spoken: `BP systolic ${obs.systolic} mmHg, score ${p.systolic.score}${sameBand ? `, diastolic ${obs.diastolic}` : ''}`,
     });
-    point('bp', row, label, sameBand ? null : diastolicRow);
-    if (!sameBand && diastolicRow !== null) {
-      plot(row, { classes: ['news2-systolic'] });
-      bloodPressureBands.forEach((_, i) => {
-        if (i > band && reaches(i)) plot(firstRow.bp + i, { classes: ['news2-range'], tooltip: [both] });
-      });
-      plot(diastolicRow, { lines: [obs.diastolic], classes: ['news2-diastolic'], spoken: `BP diastolic ${obs.diastolic} mmHg, not scored` });
+    point('bp', systolicRow, label, sameBand ? null : diastolicRow);
+  }
+  if (diastolicRow !== null) {
+    bloodPressureBands.forEach(({ min }, i) => {
+      if (isNumeric(obs.systolic) && Number(obs.systolic) >= min && Number(obs.diastolic) <= min) {
+        plot(firstRow.bp + i, { classes: ['news2-range', ...boxed], tooltip: [both] });
+      }
+    });
+    if (!sameBand) {
+      plot(diastolicRow, { lines: [obs.diastolic], classes: ['news2-diastolic', ...boxed], spoken: `BP diastolic ${obs.diastolic} mmHg, not scored` });
     }
-  } else if (diastolicRow !== null) {
-    plot(diastolicRow, { lines: [obs.diastolic], classes: ['news2-diastolic'], spoken: `BP diastolic ${obs.diastolic} mmHg, not scored` });
   }
 
   if (p.pulse) {
