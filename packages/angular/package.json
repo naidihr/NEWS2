@@ -11,10 +11,10 @@
   },
   "sideEffects": false,
   "dependencies": {
-    "@naidihr/news2-core": "^0.1.0",
     "tslib": "^2.3.0"
   },
   "peerDependencies": {
+    "@naidihr/news2-core": "^0.1.0",
     "@angular/common": "^22.0.0",
     "@angular/core": "^22.0.0"
   },
