@@ -1333,8 +1333,13 @@ function drawD3(chart, data, svg) {
     var g = svg.append("g")
         .attr("transform", "translate(0, 0)")
 
+    // White outline behind the path
+    g.append("path")
+        .attr("class", "lineoutline")
+        .attr("d", line(data));
+
     // Create paths
-    g.selectAll("path").data([data]).enter().append("path")
+    g.selectAll("path.line").data([data]).enter().append("path")
         .attr("class", "line")
         .attr("d", line)
         .style("stroke", linecolour);
