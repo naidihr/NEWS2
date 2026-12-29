@@ -9,6 +9,17 @@ const scales = ['recorded', '1', '2'];
 const sizes = { portrait: { width: 820, height: 1180 }, landscape: { width: 1180, height: 820 } };
 const results = new URL('../../test-results/compare/', import.meta.url).pathname;
 const totals = (page) => page.locator('[data-cell^="71-"] .news2-value').allTextContents();
+// boxes around the plotted lines, dots and labels, which can be up to 3 pixels from the original's
+const lineBoxes = (page) => page.evaluate(() => [...document.querySelectorAll('.news2-lines g')].flatMap((g) => {
+  const box = (left, top, right, bottom) => [left - 8 + scrollX, top - 8 + scrollY, right + 8 + scrollX, bottom + 8 + scrollY];
+  const marks = [...g.querySelectorAll('text, circle, line')].map((e) => e.getBoundingClientRect()).map((r) => box(r.left, r.top, r.right, r.bottom));
+  const dots = [...g.querySelectorAll('circle')].map((e) => e.getBoundingClientRect()).map((r) => [r.x + r.width / 2, r.y + r.height / 2]);
+  const steps = dots.slice(1).flatMap(([x, y], i) => Array.from({ length: 21 }, (_, n) => {
+    const [px, py] = [dots[i][0] + ((x - dots[i][0]) * n) / 20, dots[i][1] + ((y - dots[i][1]) * n) / 20];
+    return box(px, py, px, py);
+  }));
+  return [...marks, ...steps];
+}));
 const tooltip = (page) => page.locator('[role=tooltip]');
 
 for (const framework of Object.keys(frameworks)) {
@@ -31,11 +42,13 @@ for (const framework of Object.keys(frameworks)) {
           const labels = await page.locator('.news2-lines g').evaluateAll((gs) => gs.map((g) => [...g.querySelectorAll('text')].map((t) => t.textContent)));
           expect(labels).toEqual(reference[i].lines.map((l) => l.labels));
           const actual = await page.screenshot({ fullPage: true });
-          const { share, image } = compare(new URL(`../reference/screenshots/${orientation}-${scale}.png`, import.meta.url).pathname, actual);
+          const { share, outside, image } = compare(new URL(`../reference/screenshots/${orientation}-${scale}.png`, import.meta.url).pathname, actual, await lineBoxes(page));
           writeFileSync(`${results}${framework}-${orientation}-${scale}.png`, actual);
           writeFileSync(`${results}${framework}-${orientation}-${scale}-difference.png`, image);
           test.info().annotations.push({ type: 'difference', description: `${scale} ${(share * 100).toFixed(2)}%` });
-          expect(share, `${orientation} ${scale}`).toBeLessThan(0.01);
+          // away from the lines, only the corrected spelling differs
+          expect(outside, `${orientation} ${scale}, away from the lines`).toBeLessThan(0.0002);
+          expect(share, `${orientation} ${scale}`).toBeLessThan(0.015);
         }
       });
     }

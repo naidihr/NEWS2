@@ -115,7 +115,7 @@ table.newschart > tbody > tr.nspacerow:last-child > td {
 /*column formatting*/
 table.newschart > tbody > tr > td.ntitle {
     width: 90px !important;
-    background: #0066cc;
+    background: #4063B8;
     color: white;
     font: bold 12px arial;
     vertical-align: top;
@@ -160,7 +160,7 @@ table.newschart > tbody > tr.nrow.nchart0.ndate > td.ntitle {
 
 table.newschart > tbody > tr > td.nrange {
     width: 60px;
-    font: bold 10px arial;
+    font: normal 10px arial;
     text-align: right;
     white-space: nowrap;
     padding-right: 2px;
@@ -450,6 +450,19 @@ table.newschart > tbody > tr.nchart10 > td {
 svg .line {
     fill: none;
     stroke-width: 3px;
+}
+
+/*white outline, so that the lines and dots show against the score colours*/
+svg .lineoutline {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 6px;
+}
+
+svg circle {
+    stroke: #fff;
+    stroke-width: 3px;
+    paint-order: stroke;
 }
 
 svg .linedash {

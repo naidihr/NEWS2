@@ -147,6 +147,7 @@ const Lines = memo(function Lines({ lines }: { lines: readonly PlacedLine[] }) {
     <svg className="news2-lines" aria-hidden="true">
       {lines.map((line) => (
         <g key={line.section} data-line-for={line.section}>
+          <path className="news2-outline" d={line.path} />
           <path d={line.path} stroke={line.colour} />
           {line.points.map((p) => <text key={p.x} x={p.labelX} y={p.y - 10} textAnchor={p.labelAnchor}>{p.label}</text>)}
           {line.points.map((p) => p.diastolicY !== null && <line key={p.x} x1={p.x} y1={p.y} x2={p.x} y2={p.diastolicY} stroke={line.colour} />)}

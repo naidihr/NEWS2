@@ -45,6 +45,7 @@
       <svg class="news2-lines" aria-hidden="true">
         @for (line of shown.lines; track line.section) {
           <g [attr.data-line-for]="line.section">
+            <path class="news2-outline" [attr.d]="line.path" />
             <path [attr.d]="line.path" [attr.stroke]="line.colour" />
             @for (p of line.points; track $index) {<text [attr.x]="p.labelX" [attr.y]="p.y - 10" [attr.text-anchor]="p.labelAnchor">{{ p.label }}</text>}
             @for (p of line.points; track $index) {@if (p.diastolicY !== null) {<line [attr.x1]="p.x" [attr.y1]="p.y" [attr.x2]="p.x" [attr.y2]="p.diastolicY" [attr.stroke]="line.colour" />}}

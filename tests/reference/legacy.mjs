@@ -67,7 +67,7 @@ export function readLegacy() {
     scale2Visible: $('tr.nchart3').first().is(':visible'),
     lines: [...document.querySelectorAll('#newschartcontainer > svg')].map((svg) => ({
       chart: Number(svg.id.replace('svg', '')),
-      colour: svg.querySelector('path')?.style.stroke ?? null,
+      colour: svg.querySelector('path.line')?.style.stroke ?? null,
       labels: [...svg.querySelectorAll('.text-id')].map((t) => t.textContent),
     })),
     columns,

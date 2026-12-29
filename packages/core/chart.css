@@ -26,7 +26,7 @@ Chart Render Copyright (c) 2019 Dr Rhidian Bramley (Naidihr Ltd.). MIT licence
 .news2-table tbody:last-of-type > .news2-gap > td { border-bottom-color: #fff; }
 
 /* section titles */
-.news2-table .news2-heading { width: 90px; padding: 5px; background: #0066cc; color: white; font: bold 12px arial; text-align: left; vertical-align: top; }
+.news2-table .news2-heading { width: 90px; padding: 5px; background: #4063B8; color: white; font: bold 12px arial; text-align: left; vertical-align: top; }
 .news2-letter { color: #798FC8; font: bold 24px arial; }
 .news2-units { font: bold 8px arial; white-space: nowrap; }
 .news2-info { padding-top: 3px; color: #ddd; font: bold 8px arial; }
@@ -38,7 +38,7 @@ Chart Render Copyright (c) 2019 Dr Rhidian Bramley (Naidihr Ltd.). MIT licence
 .news2-warning::before { position: absolute; top: 0; left: 0; box-sizing: border-box; width: 100%; height: 0; border: 10px solid transparent; border-width: 10px 50px; border-top-color: #B1BBDE; content: ''; }
 
 /* ranges and values */
-.news2-table .news2-range-label { width: 60px; padding-right: 2px; border-right: 2px solid #333; font: bold 10px arial; text-align: right; white-space: nowrap; vertical-align: middle; }
+.news2-table .news2-range-label { width: 60px; padding-right: 2px; border-right: 2px solid #333; font: normal 10px arial; text-align: right; white-space: nowrap; vertical-align: middle; }
 .news2-table .news2-cell { position: relative; height: 15px; font: bold 10px arial; text-align: center; vertical-align: middle; }
 .news2-table .news2-time .news2-cell { font-weight: normal; }
 .news2-cell:focus { outline: 0; }
@@ -68,6 +68,9 @@ Chart Render Copyright (c) 2019 Dr Rhidian Bramley (Naidihr Ltd.). MIT licence
 /* lines */
 .news2-lines { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .news2-lines path, .news2-lines line { fill: none; stroke-width: 3px; }
+/* white outline, so that the lines and dots show against the score colours */
+.news2-lines .news2-outline { stroke: #fff; stroke-width: 6px; }
+.news2-lines circle { stroke: #fff; stroke-width: 3px; paint-order: stroke; }
 .news2-lines line { stroke-dasharray: 3, 3; }
 .news2-lines text { fill: #000; font: normal 10px arial; }
 
