@@ -64,6 +64,7 @@ describe('air or oxygen', () => {
   test.each<[string, ChartObservation, number]>([
     ['nothing recorded', {}, 0],
     ['device A', { oxcode: 'A', oxcodename: 'air' }, 0],
+    ['device a', { oxcode: 'a' }, 0],
     ['a flow rate only', { oxflow: '2' }, 2],
     ['a percentage only', { oxpercent: '28' }, 2],
     ['a device only', { oxcode: 'N' }, 2],

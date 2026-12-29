@@ -81,7 +81,7 @@ function edgeCases() {
   for (const temp of [...around([0, 35, 36, 37, 38, 39, 50], 0.1), '38.05', '38.04', '35.05']) add({ temp });
   for (const acvpu of ['A', 'C', 'V', 'P', 'U', 'confused', 'New confusion', 'Pain', 'Drowsy', '']) add({ acvpu });
   for (const change of [{ oxcode: 'A', oxcodename: 'air' }, { oxcode: 'N', oxflow: '0' }, { oxcode: 'V40', oxcodename: 'Venturi mask', oxpercent: '40', oxflow: '8' }, { oxcode: 'N', oxcodename: 'nasal cannula' }, { oxcode: 'a' }]) add(change);
-  for (const change of [{ bps: '' }, { bpd: '' }, { bpd: '600' }, { bps: 'x', bpd: '130' }, { bps: '100', bpd: '140' }, { oxsat: '82%' }, { oxsat: '' }, { oxsat: '', oxsatscale: '2' }]) add(change);
+  for (const change of [{ bps: '' }, { bpd: '' }, { bpd: '600' }, { bps: 'x', bpd: '130' }, { bps: '100', bpd: '140' }, { bps: '115', bpd: '112' }, { bps: '230', bpd: '600' }, { oxsat: '82%' }, { oxsat: '' }, { oxsat: '', oxsatscale: '2' }]) add(change);
   for (const key of ['resp', 'oxsat', 'bps', 'pulse', 'acvpu', 'temp']) for (const newstotal of ['', '0', '4']) add({ [key]: undefined, newstotal, resp: key === 'resp' ? undefined : '25' });
   // a fixed sequence of mixed sets
   let seed = 7;
@@ -109,8 +109,7 @@ for (let batch = 0; batch < batches; batch++) test(`the core matches the origina
     const now = mine.find((c) => c.row === cell.row);
     // no asterisk if no total was recorded on the form. Every other part of the total is the same
     if (cell.row === 71 && !set.newstotal && cell.text.endsWith('*')) return now.text === plain(cell.text).replace('*', '');
-    // both pressures show if they share a band. The original shows only the diastolic
-    return cell.row >= 30 && cell.row <= 43 && cell.text === set.bpd && now?.text === `${set.bps}/${set.bpd}` && cell.marks.includes('plotted');
+    return false;
   };
   for (const [i, scale] of scales.entries()) {
     if (i) await toggleLegacy(page);

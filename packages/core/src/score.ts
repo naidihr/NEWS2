@@ -69,7 +69,7 @@ export function acvpuLetter(value: string): Acvpu | null {
 
 /** On oxygen if a flow rate, a percentage or a device was recorded. Device code A is breathing air */
 export const isOnOxygen = (obs: ObservationSet): boolean =>
-  obs.oxygenFlow !== '' || obs.oxygenPercent !== '' || (obs.oxygenDeviceCode !== '' && obs.oxygenDeviceCode !== 'A');
+  obs.oxygenFlow !== '' || obs.oxygenPercent !== '' || (obs.oxygenDeviceCode !== '' && obs.oxygenDeviceCode.toUpperCase() !== 'A');
 
 const scoreBand = (value: string, bands: readonly Band[], decimals = 0, onOxygen?: boolean): ParameterScore | null => {
   const band = findBand(value, bands, decimals, onOxygen);

@@ -12,7 +12,7 @@ export interface ChartObservation {
   date?: Value;
   time?: Value;
   resp?: Value;
-  /** Oxygen device code. "A" is breathing air */
+  /** Oxygen device code. "A" or "a" is breathing air */
   oxcode?: Value;
   oxcodename?: Value;
   oxpercent?: Value;
