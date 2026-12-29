@@ -80,7 +80,7 @@ export function News2Chart({ observations, patient, scale, columns, onScaleChang
                       described={state.tooltip?.startsWith(`${row.row}-`) ? state.tooltip : null} tooltipId={tooltipId}
                     />
                   ))}
-                  <tr className="news2-gap" aria-hidden="true"><td colSpan={model.columns + 2} /></tr>
+                  <tr className="news2-gap" aria-hidden="true"><td colSpan={model.columns + 3} /></tr>
                 </tbody>
               ))}
             </table>
@@ -125,6 +125,7 @@ const Row = memo(function Row({ row, highlighted, tabStop, described, tooltipId 
           {cell.spoken && <span className="news2-spoken">{cell.spoken}</span>}
         </td>
       ))}
+      {row.scoreBox && <td className={row.scoreBox.className} rowSpan={row.scoreBox.rowSpan} aria-hidden="true">{row.scoreBox.text}</td>}
     </tr>
   );
 });

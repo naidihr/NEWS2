@@ -46,6 +46,14 @@ Chart Render Copyright (c) 2019 Dr Rhidian Bramley (Naidihr Ltd.). MIT licence
 .news2-table tr.news2-split > .news2-range-label, .news2-table tr.news2-split > .news2-cell { border-bottom: 1px solid #333; }
 .news2-highlighting .news2-cell { background: #eee; }
 
+/* score column */
+.news2-table .news2-scorebox { width: 18px; border-left: 2px solid #333; font: bold 11px arial; text-align: center; vertical-align: middle; }
+.news2-table .news2-scorebox0 { background: repeating-linear-gradient(135deg, #ccc 0px, #ccc 1px, #fff 1px, #fff 4px); }
+.news2-table .news2-scorebox1 { background: #FFF2AC; }
+.news2-table .news2-scorebox2 { background: #FCC98A; }
+.news2-table .news2-scorebox3 { background: #F69781; }
+.news2-table .news2-scoreboxtotal { background: #4063B8; }
+
 /* NEWS2 colours */
 .news2-key .news2-key1, .news2-table .news2-score1 .news2-cell, .news2-table .news2-cell.news2-yellow { background: #FFF2AC; }
 .news2-key .news2-key2, .news2-table .news2-score2 .news2-cell, .news2-table .news2-cell.news2-orange { background: #FCC98A; }

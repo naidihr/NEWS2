@@ -44,6 +44,14 @@ export interface TitleCell {
   readonly key?: boolean;
 }
 
+/** A box in the score column. Rows next to each other with the same score share one */
+export interface ScoreBox {
+  readonly rowSpan: number;
+  /** Blank for 0, and for rows that are not scored */
+  readonly text: string;
+  readonly className: string;
+}
+
 export interface ChartRow {
   /** Position on the full chart, from 1, counting the gaps between sections */
   readonly row: number;
@@ -54,6 +62,8 @@ export interface ChartRow {
   readonly spokenScore: string;
   readonly className: string;
   readonly cells: readonly ChartCell[];
+  /** The box that starts on this row, if any. A screen reader gets spokenScore instead */
+  readonly scoreBox: ScoreBox | null;
 }
 
 export type SectionId = 'when' | 'respirations' | 'scale1' | 'scale2' | 'oxygen' | 'bp' | 'pulse' | 'consciousness'
@@ -297,6 +307,15 @@ function plotSet(plots: Plots, points: Partial<Record<SectionId, ChartPoint[]>>,
   }
 }
 
+function scoreBox(section: SectionDefinition, i: number): ScoreBox | null {
+  const scoreOf = (row: RowDefinition | undefined) => row && (row.score ?? 0);
+  const score = scoreOf(section.rows[i])!;
+  if (i > 0 && scoreOf(section.rows[i - 1]) === score) return null;
+  let rowSpan = 1;
+  while (scoreOf(section.rows[i + rowSpan]) === score) rowSpan++;
+  return { rowSpan, text: score ? String(score) : '', className: `news2-scorebox news2-scorebox${section.id === 'total' ? 'total' : score}` };
+}
+
 export function buildChart({ observations, scale = 'recorded', columns = defaultColumns }: ChartOptions): ChartModel {
   const width = Math.max(1, Math.floor(columns) || defaultColumns);
   const sets = observations.slice(-width).map(fromChartObservation);
@@ -334,6 +353,7 @@ export function buildChart({ observations, scale = 'recorded', columns = default
             tooltip: cell?.tooltip ?? null,
           };
         }),
+        scoreBox: scoreBox(d, i),
       };
     }),
   }));

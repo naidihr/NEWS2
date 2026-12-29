@@ -188,6 +188,35 @@ table.newschart > tbody > tr > td.nval {
 
 
 
+/*score column*/
+table.newschart > tbody > tr > td.nscorebox {
+    width: 18px;
+    font: bold 11px arial;
+    text-align: center;
+    border-left: 2px solid #333;
+}
+
+table.newschart > tbody > tr > td.nscorebox0 {
+    background: repeating-linear-gradient(135deg, #ccc 0px, #ccc 1px, #fff 1px, #fff 4px);
+}
+
+table.newschart > tbody > tr > td.nscorebox1 {
+    background: #FFF2AC;
+}
+
+table.newschart > tbody > tr > td.nscorebox2 {
+    background: #FCC98A;
+}
+
+table.newschart > tbody > tr > td.nscorebox3 {
+    background: #F69781;
+}
+
+table.newschart > tbody > tr > td.nscoreboxtotal {
+    background: #4063B8;
+}
+
+
 /*date/time row specific formatting*/
 table.newschart > tbody > tr.ndate > td.nval {
     font: bold 10px arial;

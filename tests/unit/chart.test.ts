@@ -81,3 +81,28 @@ it('moves between readings with the arrow keys', () => {
   expect(nextStop(model, '8-1', 'End')).toBe('75-1');
   expect(nextStop(model, '1-1', 'ArrowUp')).toBeNull();
 });
+
+describe('score column', () => {
+  const boxes = (id: string) => buildChart({ observations: [normal, { ...normal, oxsatscale: '2' }] }).sections.find((s) => s.id === id)!.rows.flatMap((r) => (r.scoreBox ? [[r.scoreBox.text, r.scoreBox.rowSpan]] : []));
+  // from the RCP observation chart, top to bottom
+  it.each([
+    ['when', [['', 2]]],
+    ['respirations', [['3', 1], ['2', 1], ['', 3], ['1', 1], ['3', 1]]],
+    ['scale1', [['', 1], ['1', 1], ['2', 1], ['3', 1]]],
+    ['scale2', [['3', 1], ['2', 1], ['1', 1], ['', 2], ['1', 1], ['2', 1], ['3', 1]]],
+    ['oxygen', [['', 1], ['2', 1], ['', 1]]],
+    ['bp', [['3', 1], ['', 6], ['1', 1], ['2', 1], ['3', 5]]],
+    ['pulse', [['3', 1], ['2', 2], ['1', 2], ['', 4], ['1', 1], ['3', 2]]],
+    ['consciousness', [['', 1], ['3', 4]]],
+    ['temperature', [['2', 1], ['1', 1], ['', 2], ['1', 1], ['3', 1]]],
+    ['total', [['', 1]]],
+    ['record', [['', 3]]],
+  ])('matches the RCP chart for %s', (id, expected) => expect(boxes(id)).toEqual(expected));
+});
+
+describe('sample data', () => {
+  it('is never repeated less often than the RCP minimum', () => {
+    const longest = { none: 12, low: 6, lowmedium: 1, medium: 1, high: 1 };
+    buildChart({ observations: data }).results.forEach((r, i) => expect(parseInt(data[i]!.newsrepeat), `${data[i]!.date} ${data[i]!.time}`).toBeLessThanOrEqual(longest[r.risk]));
+  });
+});
