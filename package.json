@@ -24,7 +24,8 @@
     "reference": "node tests/reference/capture.mjs",
     "test:unit": "vitest run",
     "test:browser": "playwright test --trace off",
-    "test": "npm run build && npm run build:demos && npm run test:unit && npm run test:browser"
+    "test": "npm run build && npm run build:demos && npm run test:unit && npm run test:browser",
+    "pack": "node -e \"require('fs').mkdirSync('dist-packages',{recursive:true})\" && npm pack ./packages/core ./packages/react ./packages/angular/dist --pack-destination dist-packages"
   },
   "devDependencies": {
     "@angular/build": "^22.3.2",
@@ -46,6 +47,7 @@
     "d3": "^3.5.17",
     "d3-selection-multi": "^1.0.1",
     "jquery-ui-dist": "^1.12.1",
+    "jsdom": "^31.3.0",
     "pixelmatch": "^8.0.0",
     "pngjs": "^7.0.0",
     "react": "^19.3.1",

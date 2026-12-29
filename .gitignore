@@ -5,3 +5,4 @@ test-results/
 playwright-report/
 *.tgz
 *.tsbuildinfo
+dist-packages/
