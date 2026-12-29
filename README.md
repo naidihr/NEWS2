@@ -144,7 +144,7 @@ npm test                # builds everything, then runs all the tests
 
 ## Licence and clinical use
 
-The chart and component code in this repository is available under the [MIT licence](LICENSE). The form software is a separate project, all rights reserved, and needs a written agreement to use. NEWS2 is © Royal College of Physicians 2017.
+The chart and component code in this repository is available under the [MIT licence](LICENSE). The form software is a separate project, all rights reserved, and needs a written agreement to use. NEWS2 is © Royal College of Physicians 2017. See [NOTICE](NOTICE).
 
 Both, and the components, are demonstrations. Anyone using them in patient care is responsible for clinical safety and for meeting medical device requirements.
 

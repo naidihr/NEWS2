@@ -27,7 +27,8 @@
   "files": [
     "dist",
     "chart.css",
-    "LICENSE"
+    "LICENSE",
+    "NOTICE"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json"

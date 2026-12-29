@@ -11,7 +11,7 @@
       "architect": {
         "build": {
           "builder": "@angular/build:library",
-          "options": { "tsConfig": "packages/angular/tsconfig.json", "outputPath": "packages/angular/dist" }
+          "options": { "tsConfig": "packages/angular/tsconfig.json", "outputPath": "packages/angular/dist", "assets": [{ "glob": "NOTICE", "input": "packages/angular", "output": "." }] }
         }
       }
     },
