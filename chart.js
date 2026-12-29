@@ -272,7 +272,7 @@ var news = {
         ]
     },
     acvpu: {
-        name: "Conciousness",
+        name: "Consciousness",
         units: "ACVPU",
         rangeArray: [
             "Alert",
@@ -395,7 +395,7 @@ var pathColorArray = [
     "#009999", //Oxygen
     "#0066CC", //BP
     "#559BD8", //Pulse
-    "#cc00cc", //Conciousness
+    "#cc00cc", //Consciousness
     "#FF0000", //Temp
     "#000000"  //NEWS
 ]
@@ -434,7 +434,7 @@ $(function () {
         }
     });
 
-    $('#togglescalebtn').attr("title", "Toggle the chart berween the normal oxygen saturation scale 1, chronic hypercapnia scale2, or show both scales<br/>NB the NEWS total may change according to the scale.<br/><span class='red'>ONLY use Scale 2 under the direction of a qualified clinician.</span>").tooltip({
+    $('#togglescalebtn').attr("title", "Toggle the chart between the normal oxygen saturation scale 1, chronic hypercapnia scale2, or show both scales<br/>NB the NEWS total may change according to the scale.<br/><span class='red'>ONLY use Scale 2 under the direction of a qualified clinician.</span>").tooltip({
         classes: {
             "ui-tooltip": "tooltip"
         }
@@ -567,7 +567,7 @@ function drawNews2Chart() {
 
     newsChartTable = newsChartTable + newsChartRows + spacerRow;
 
-    //Conciousness
+    //Consciousness
     newsChartRows = "";
     for (var i = 0; i < news.acvpu.rangeArray.length; i++) {
         newsChartRow = '<tr class="nrow nchart7 nscore' + news.acvpu.scoreArray[i] + '"><td class="nrange">' + news.acvpu.rangeArray[i] + '</td>' + newsChartCels + '</tr>';
@@ -614,9 +614,9 @@ function drawNews2Chart() {
     $newsChart.find('tbody > tr:nth-child(12)').prepend('<td class="ntitle" rowspan="4"><div class="abcde">A+B</div>SpO<sub>2</sub> scale 1<div class="titleunits">Oxygen saturation %</div></td>');
     $newsChart.find('tbody > tr:nth-child(17)').prepend('<td class="ntitle" rowspan="8">SpO<sub>2</sub> scale 2<div class="titleunits">Oxygen saturation %</div><div class="titleinfo">Use Scale 2 if target range is 88–92 %,<br/>eg in hypercapnic respiratory failure</div > <div class="titlered">ONLY use Scale 2 under the direction of a qualified clinician</div></td>');
     $newsChart.find('tbody > tr:nth-child(26)').prepend('<td class="ntitle" rowspan="3">Air or oxygen?</td>');
-    $newsChart.find('tbody > tr:nth-child(30)').prepend('<td class="ntitle" rowspan="14"><div class="abcde">C</div>Blood pressure<div class="titleunits">mmHg</div><div class="titleinfo">Score uses<br/>systloic BP only</div></td>');
+    $newsChart.find('tbody > tr:nth-child(30)').prepend('<td class="ntitle" rowspan="14"><div class="abcde">C</div>Blood pressure<div class="titleunits">mmHg</div><div class="titleinfo">Score uses<br/>systolic BP only</div></td>');
     $newsChart.find('tbody > tr:nth-child(45)').prepend('<td class="ntitle" rowspan="12"><div class="abcde">C</div>Pulse<div class="titleunits">Beats/min</div></td>');
-    $newsChart.find('tbody > tr:nth-child(58)').prepend('<td class="ntitle" rowspan="5"><div class="abcde">D</div>Conciousness<div class="titleinfo">Score for NEW<br/>onset of confusion<br/>(no score if chronic)</div></td>');
+    $newsChart.find('tbody > tr:nth-child(58)').prepend('<td class="ntitle" rowspan="5"><div class="abcde">D</div>Consciousness<div class="titleinfo">Score for NEW<br/>onset of confusion<br/>(no score if chronic)</div></td>');
     $newsChart.find('tbody > tr:nth-child(64)').prepend('<td class="ntitle" rowspan="6"><div class="abcde">E</div>Temperature<div class="titleunits">&#8451;</div></td>');
     $newsChart.find('tbody > tr:nth-child(71)').prepend('<td class="ntitle" colspan="2">NEWS TOTAL</td>');
 
@@ -929,7 +929,7 @@ function populateNewsChart() {
                 }
 
 
-                //Conciousness
+                //Consciousness
                 val = obs.acvpu;
                 title = val;
                 val = acvpuLetter(val); //blank if the answer is not recognised
@@ -972,7 +972,7 @@ function populateNewsChart() {
                             newstotalstr = newstotalstr + ", temp [" + score + "]";
                             if (score == 3) { redscore = true };
                             obs.tempscore = score;
-                            title = "Temp " + val + " Celcius";
+                            title = "Temp " + val + " Celsius";
                         }
                     }
                 }
@@ -1024,7 +1024,7 @@ function populateNewsChart() {
                     }
                     if (checktotal && (obs.newstotal != newstotal)) {
                         val = val + "*";
-                        title = title + "*Please note: The calculated NEWS2 total shown on the chart [" + newstotal + "] differs form original NEWS2 score calculated on the form [" + obs.newstotal + "].<br/><br/>";
+                        title = title + "*Please note: The calculated NEWS2 total shown on the chart [" + newstotal + "] differs from the original NEWS2 score calculated on the form [" + obs.newstotal + "].<br/><br/>";
                     } else {
                         //show NEWS2 title categorisation only
                     }
@@ -1136,7 +1136,7 @@ function inBand(val, param, x, decimals) {
     return (num >= param.minArray[x] * 1) && (num <= param.maxArray[x] * 1);
 }
 
-//helper function to convert a conciousness answer to its ACVPU letter. Returns blank if not recognised, so it is never scored by guesswork
+//helper function to convert a consciousness answer to its ACVPU letter. Returns blank if not recognised, so it is never scored by guesswork
 function acvpuLetter(val) {
     if (/^(a|alert)$/i.test(val)) { return 'A' };
     if (/^(c|(new(ly)?([ -]onset)? )?confus(ed|ion))$/i.test(val)) { return 'C' };
@@ -1149,7 +1149,7 @@ function acvpuLetter(val) {
 //helper function to list the NEWS2 parameters without a score. Oxygen is not included as blank means breathing air
 function unscoredParameters(obs) {
     var list = [];
-    $.each([["Respirations", "resp", "respscore"], ["Oxygen saturation", "oxsat", "oxsatscore"], ["Systolic blood pressure", "bps", "bpscore"], ["Pulse", "pulse", "pulsescore"], ["Conciousness", "acvpu", "acvpuscore"], ["Temperature", "temp", "tempscore"]], function (i, p) {
+    $.each([["Respirations", "resp", "respscore"], ["Oxygen saturation", "oxsat", "oxsatscore"], ["Systolic blood pressure", "bps", "bpscore"], ["Pulse", "pulse", "pulsescore"], ["Consciousness", "acvpu", "acvpuscore"], ["Temperature", "temp", "tempscore"]], function (i, p) {
         if (!hasValue(obs[p[2]])) {
             list.push(p[0] + (hasValue(obs[p[1]]) ? ' "' + $('<div>').text(obs[p[1]]).html() + '" not recognised' : ' not recorded'));
         }

@@ -128,7 +128,6 @@ The scoring is the same. The components differ from `chart.html` in these ways:
 
 - There is no asterisk if no total was recorded on the form.
 - If oxygen was recorded as a percentage with no flow rate, the percentage shows in the O<sub>2</sub> row.
-- Spelling is corrected, such as Consciousness and systolic.
 - The dots are in the middle of their bands. In the original some are up to 3 pixels lower.
 - The chart can be used with a keyboard, by touch and with a screen reader.
 
