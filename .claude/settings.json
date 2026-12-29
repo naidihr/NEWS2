@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__WordPress__wpcom-post-sections-replace",
+      "mcp__WordPress__wpcom-post-sections-insert",
+      "mcp__WordPress__wpcom-media-upload",
+      "mcp__WordPress__wpcom-media-create"
+    ]
+  }
+}
