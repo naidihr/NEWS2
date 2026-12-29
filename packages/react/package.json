@@ -4,12 +4,29 @@
   "description": "NEWS2 observation chart for React",
   "license": "MIT",
   "author": "Dr Rhidian Bramley (Naidihr Ltd.)",
-  "repository": { "type": "git", "url": "git+https://github.com/naidihr/NEWS2.git", "directory": "packages/react" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/naidihr/NEWS2.git",
+    "directory": "packages/react"
+  },
   "type": "module",
   "sideEffects": false,
-  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
-  "files": ["dist", "LICENSE"],
-  "scripts": { "build": "tsc -p tsconfig.json" },
-  "dependencies": { "@naidihr/news2-core": "^0.1.0" },
-  "peerDependencies": { "react": "^19.0.0", "react-dom": "^19.0.0" }
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "peerDependencies": {
+    "@naidihr/news2-core": "^0.1.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
 }
