@@ -9,9 +9,8 @@ const reference = JSON.parse(readFileSync(new URL('../reference/reference.json',
 const scales = ['recorded', '1', '2'];
 
 const plain = (html) => html.replace(/<[^>]*>/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\s+/g, '').trim();
-/** Only the spelling and wording corrections agreed for the components */
-const corrected = (title) => plain(title.replace(/Conciousness/g, 'Consciousness').replace('Celcius', 'Celsius')
-  .replace('differs form original', 'differs from the original').replace('Chart scores: , ', 'Chart scores: '));
+/** The components leave out a stray comma that the original can show */
+const corrected = (title) => plain(title.replace('Chart scores: , ', 'Chart scores: '));
 const tooltipText = (tip) => (tip ? plain([tip.heading, ...tip.blocks.flatMap((b) => (b.kind === 'list' ? b.items : [b.text]))].join(' ').replace(/</g, '&lt;')) : '');
 const markNames = { 'news2-plotted': 'plotted', 'news2-diastolic': 'diastolic', 'news2-range': 'diastolicrange', 'news2-yellow': 'yellowrow', 'news2-orange': 'orangerow', 'news2-red': 'redrow' };
 

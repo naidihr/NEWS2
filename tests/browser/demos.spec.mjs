@@ -46,8 +46,8 @@ for (const framework of Object.keys(frameworks)) {
           writeFileSync(`${results}${framework}-${orientation}-${scale}.png`, actual);
           writeFileSync(`${results}${framework}-${orientation}-${scale}-difference.png`, image);
           test.info().annotations.push({ type: 'difference', description: `${scale} ${(share * 100).toFixed(2)}%` });
-          // away from the lines, only the corrected spelling differs
-          expect(outside, `${orientation} ${scale}, away from the lines`).toBeLessThan(0.0002);
+          // away from the lines, nothing should differ
+          expect(outside, `${orientation} ${scale}, away from the lines`).toBeLessThan(0.00001);
           expect(share, `${orientation} ${scale}`).toBeLessThan(0.015);
         }
       });
